@@ -13,6 +13,12 @@ internal static class Glass
     public static RenderTexture Backdrop { get; private set; }
     static bool flipY;
 
+    public static void Release()
+    {
+        if (Backdrop != null) { Backdrop.Release(); UnityEngine.Object.Destroy(Backdrop); }
+        Backdrop = null;
+    }
+
     /// Call at the end of a frame, before the panel shows (so it doesn't blur itself).
     public static void Snapshot()
     {

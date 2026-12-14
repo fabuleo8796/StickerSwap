@@ -321,6 +321,22 @@ internal static class StickerSlots
         if (clone != null) Object.Destroy(clone);
     }
 
+    /// The mod is being switched off: every phone gets the game's own sticker materials back, borrowed copies go,
+    /// and our materials are freed.
+    internal static void RestoreAll()
+    {
+        foreach (var (renderer, original) in swapped.Values)
+            if (renderer != null && original != null) renderer.sharedMaterial = original;
+        swapped.Clear();
+        foreach (var clone in clones.Values) if (clone != null) Object.Destroy(clone);
+        clones.Clear();
+        foreach (var bySlot in materials)
+        {
+            foreach (var m in bySlot.Values) if (m != null) Object.Destroy(m);
+            bySlot.Clear();
+        }
+    }
+
     /// Drops bookkeeping for renderers and copies the game has already destroyed.
     static void Forget()
     {

@@ -42,6 +42,23 @@ internal static class SyncLink
         catch (Exception) { Plugin.Logger.LogInfo("FIH Sync isn't installed: other players won't see your stickers"); }
     }
 
+    /// The mod is being switched off: other players' phones get their own stickers back, and we stop sharing.
+    internal static void Stop()
+    {
+        foreach (var r in remote.Values)
+        {
+            Restore(r);
+            foreach (var t in r.Textures) if (t != null) Object.Destroy(t);
+        }
+        remote.Clear();
+        if (!linked) return;
+        linked = false;
+        try { Unlink(); } catch (Exception) { /* an older FIH Sync without Unregister: it forgets us on its own reload */ }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Unlink() => FIHSync.Share.Unregister("stickers");
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void Link() => FIHSync.Share.Register("stickers", Version, Data, Received, Gone);
 

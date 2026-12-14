@@ -46,6 +46,18 @@ internal static class GameInputPause
         if (Active) waitingForRelease = true;
     }
 
+    /// The mod is being switched off: the game gets its controls back now.
+    public static void ReleaseNow()
+    {
+        foreach (var action in paused)
+        {
+            try { action?.Enable(); } catch { /* the action's owner may be gone */ }
+        }
+        paused.Clear();
+        waitingForRelease = false;
+        Active = false;
+    }
+
     public static void Tick(Keyboard keyboard)
     {
         if (!waitingForRelease) return;

@@ -20,7 +20,7 @@ internal static class StudioPanel
     const float PW = 800, PH = 888, Radius = 48;
     static readonly Color32 Green = new(61, 255, 122, 255), Red = new(255, 77, 77, 255), White = new(255, 255, 255, 255);
 
-    static GameObject root, toastRoot;
+    static GameObject root, toastRoot, events;
     static RectTransform panel;
     static CanvasGroup group, slotsView, editorView, toastGroup;
     static readonly List<GlassShape> shapes = new(), toastShapes = new();
@@ -94,6 +94,16 @@ internal static class StudioPanel
         root.SetActive(false);
         GameInputPause.End();
         Cursor.lockState = oldLock; Cursor.visible = oldVisible;
+    }
+
+    /// The mod is being switched off: close (cursor and controls come back) and remove every canvas we made.
+    public static void Shutdown()
+    {
+        Close();
+        if (root != null) Object.Destroy(root);
+        if (toastRoot != null) Object.Destroy(toastRoot);
+        if (events != null) Object.Destroy(events);
+        root = toastRoot = events = null;
     }
 
     /// Esc: leave the editor (without saving), or close.
@@ -861,7 +871,7 @@ internal static class StudioPanel
     static void EnsureEventSystem()
     {
         if (EventSystem.current != null) return;
-        var go = new GameObject("StickerStudioEvents");
+        var go = events = new GameObject("StickerStudioEvents");
         Object.DontDestroyOnLoad(go);
         go.AddComponent<EventSystem>();
         go.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
